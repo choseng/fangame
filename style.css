@@ -1,119 +1,70 @@
+/* ========================================
+   크기 설정
+======================================== */
+
+:root {
+  --gap: 12px;
+
+  /* 오른쪽 계기판 폭 */
+  --dashboard-width: 220px;
+
+  /* 대화창 / 선택지 높이. 고정해 두어 대사 길이에 따라 화면이 흔들리지 않는다 */
+  --dialogue-height: 104px;
+  --actions-height: 60px;
+
+  /* 게임 화면을 뺀 세로 공간 (대화창 + 선택지 + 간격 4개) */
+  --reserved-height: calc(var(--dialogue-height) + var(--actions-height) + var(--gap) * 4);
+}
+
 * {
   box-sizing: border-box;
 }
 
 
+/* ========================================
+   전체 배치
+======================================== */
+
 body {
   margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--gap);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
 
   background: #111;
-
   color: #eee;
-
   font-family: Arial, sans-serif;
-
-  display: flex;
-
-  justify-content: center;
-
-  align-items: center;
-
-  min-height: 100vh;
 }
-
-
-/* ========================================
-   게임 전체
-======================================== */
 
 #game {
-  width: 900px;
-
-  max-width: 94vw;
-
-  text-align: center;
-}
-
-
-/* ========================================
-   제목
-======================================== */
-
-h1 {
-  letter-spacing: 8px;
-
-  margin-bottom: 20px;
-}
-
-/*번개 번쩍*/
-#lightningFlash {
-  position: absolute;
-  inset: 0;
-  background: white;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 10;
-}
-
-@keyframes lightningFlash {
-  0%   { opacity: 0; }
-  8%   { opacity: 1; }
-  15%  { opacity: 0.3; }
-  25%  { opacity: 1; }
-  45%  { opacity: 0.2; }
-  100% { opacity: 0; }
-}
-
-.lightning-active {
-  animation: lightningFlash 0.6s ease-out;
-}
-
-/* 암전 */
-#blackout {
-  position: absolute;
-  inset: 0;
-  background: #000;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 40;            /* 배경·NPC·이상현상보다 위, 대사창·버튼보다 아래 */
-  transition: opacity 0.8s;
-}
-#blackout.on { opacity: 1; }
-
-/*깜깜*/
-#blackoutOverlay {
-  position: absolute;
-  inset: 0;
-  background: #000;
-  opacity: 0;
-  z-index: 20;
-  pointer-events: none;
-  transition: opacity 1s ease;
-}
-
-#blackoutOverlay.blackout-active {
-  opacity: 1;
-}
-
-
-/* ========================================
-   상태창
-======================================== */
-
-#status {
   display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: var(--gap);
+  width: 100%;
+}
 
-  justify-content: space-between;
+/* 남은 세로 공간에 맞춰 폭이 정해진다 (게임 화면 16:9 유지) */
+#stage {
+  flex: 0 1 calc((100vh - var(--reserved-height)) * 16 / 9);
+  flex-basis: calc((100dvh - var(--reserved-height)) * 16 / 9);
+  min-width: 0;
 
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
 
-  gap: 10px;
+#dashboard {
+  flex: 0 0 var(--dashboard-width);
 
-  background: #222;
-
-  padding: 12px 20px;
-
-  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
 }
 
 
@@ -122,38 +73,83 @@ h1 {
 ======================================== */
 
 #screen {
-
+  position: relative;
   width: 100%;
-
   aspect-ratio: 16 / 9;
+  overflow: hidden;
 
   background: #000;
-
   border: 2px solid #444;
-
-  position: relative;
-
-  overflow: hidden;
 }
 
-/*흑백 필터*/
 #screen.bw-filter {
   filter: grayscale(100%) contrast(1.1);
   transition: filter 1.2s ease;
 }
 
-/*이동 효과*/
+#screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- 레이어 순서 (숫자가 클수록 앞) ---------- */
+
+#backgroundImage { z-index: 1; }
+
+#speedLines,
+#driverImage { z-index: 2; }
+
+#npc1Image,
+#npc2Image,
+#npc3Image,
+#npc4Image,
+#npc5Image { z-index: 3; }
+
+#npc1Image2,
+#npc3Image2 { z-index: 4; }
+
+/* 이상현상·컷신 */
+#liquid,
+#moon,
+#hand,
+#key,
+#web,
+#snow,
+#sakura { z-index: 5; }
+
+/* 엔딩 */
+#end_b,
+#end_r,
+#end_p,
+#end_a,
+#end_h { z-index: 9; }
+
+#lightningFlash { z-index: 10; }
+#blackout { z-index: 20; }
+#gameMessage { z-index: 30; }
+
+/* 배경과 운전자 외에는 game.js가 필요할 때만 표시한다 */
+#screen img:not(#backgroundImage):not(#driverImage) {
+  display: none;
+}
+
+/* ---------- 이동 효과 ---------- */
 
 #speedLines {
   position: absolute;
   inset: 0;
-  z-index: 2;
-  pointer-events: none;
   opacity: 0;
+  pointer-events: none;
+
   background-image: repeating-linear-gradient(
     100deg,
-    rgba(255,255,255,0.15) 0px,
-    rgba(255,255,255,0.15) 2px,
+    rgba(255, 255, 255, 0.15) 0px,
+    rgba(255, 255, 255, 0.15) 2px,
     transparent 2px,
     transparent 40px
   );
@@ -167,153 +163,69 @@ h1 {
   to   { background-position: -200px 0; }
 }
 
+/* ---------- 번개 ---------- */
 
-
-
-
-/* ========================================
-   이미지 레이어
-======================================== */
-
-#screen img {
-
+#lightningFlash {
   position: absolute;
-
-  top: 0;
-
-  left: 0;
-
-  width: 100%;
-
-  height: 100%;
-
-  object-fit: fill;
-
+  inset: 0;
+  background: white;
+  opacity: 0;
   pointer-events: none;
-
-  user-select: none;
 }
 
-
-/* ========================================
-   배경
-======================================== */
-
-#backgroundImage {
-
-  z-index: 1;
+.lightning-active {
+  animation: lightningFlash 0.6s ease-out;
 }
 
-
-/* ========================================
-   운전자
-======================================== */
-
-#driverImage {
-
-  z-index: 2;
+@keyframes lightningFlash {
+  0%   { opacity: 0; }
+  8%   { opacity: 1; }
+  15%  { opacity: 0.3; }
+  25%  { opacity: 1; }
+  45%  { opacity: 0.2; }
+  100% { opacity: 0; }
 }
 
+/* ---------- 암전 (시간은 game.js의 fadeBlack이 정한다) ---------- */
 
-/* ========================================
-   NPC
-======================================== */
-
-#npc1Image,
-#npc2Image,
-#npc3Image,
-#npc4Image,
-#npc5Image,
-#npc6Image {
-
-  z-index: 3;
-
-  display: none;
+#blackout {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
 }
 
-#npc1Image2,
-#npc3Image2 {
-  z-index:4;
-  display: none;
+#blackout.on {
+  opacity: 1;
 }
 
-/*
-  나중에 여러 NPC가 동시에 보일 수 있기 때문에
-  각각 독립적인 이미지 레이어를 사용한다.
-*/
-
-/*이상현상 및 컷신*/
-#liquid,
-#moon,
-#hand,
-#key,
-#web,
-#snow,
-#sakura{
-  z-index:5;
-  display: none;
-}
-
-/*엔딩 컷씬*/
-#end_b,
-#end_r,
-#end_p,
-#end_a,
-#end_h{
-  z-index:9;
-  display:none;
-}
-
-/* ========================================
-   게임 메시지
-======================================== */
+/* ---------- 알림창 ---------- */
 
 #gameMessage {
-
   position: absolute;
-
   left: 0;
-
   right: 0;
-
   bottom: 0;
-
   padding: 15px 20px;
 
   background: rgba(0, 0, 0, 0.65);
-
-  z-index: 10;
-
+  text-align: center;
   pointer-events: none;
-
   transition: opacity 0.4s;
 }
 
-.toast-hidden {
+#gameMessage.toast-hidden {
   opacity: 0;
 }
 
-
-/* ========================================
-   이벤트 제목
-======================================== */
-
 #eventTitle {
-
-  font-size: 24px;
-
-  margin-bottom: 7px;
+  font-size: 22px;
+  margin-bottom: 6px;
 }
 
-
-/* ========================================
-   메시지
-======================================== */
-
 #message {
-
-  font-size: 17px;
-
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -323,218 +235,234 @@ h1 {
 ======================================== */
 
 #dialogue {
-
-  min-height: 100px;
+  height: var(--dialogue-height);
+  padding: 12px 18px;
+  overflow-y: auto;
 
   background: #222;
-
   border: 1px solid #444;
-
-  padding: 15px;
-
-  margin-top: 10px;
-
-  text-align: left;
 }
-
-
-/* ========================================
-   화자
-======================================== */
 
 #speaker {
-
+  min-height: 1.4em;
+  margin-bottom: 4px;
+  font-size: 15px;
   font-weight: bold;
-
-  margin-bottom: 8px;
+  line-height: 1.4;
 }
-
-
-/* ========================================
-   대화
-======================================== */
 
 #dialogueText {
-
-  line-height: 1.6;
+  font-size: 17px;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 
 /* ========================================
-   선택지
-======================================== */
-
-#choices {
-
-  min-height: 60px;
-
-  display: flex;
-
-  justify-content: center;
-
-  align-items: center;
-
-  gap: 10px;
-
-  margin-top: 10px;
-}
-
-
-/* ========================================
-   버튼
+   버튼 공통
 ======================================== */
 
 button {
-
+  padding: 8px 14px;
   border: none;
 
   background: #333;
-
   color: white;
-
-  padding: 15px 25px;
-
-  font-size: 16px;
-
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.35;
+  word-break: keep-all;
   cursor: pointer;
 }
 
-
 button:hover {
-
   background: #555;
 }
 
+button:focus-visible {
+  outline: 2px solid #eee;
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+button:disabled:hover {
+  background: #333;
+}
+
 
 /* ========================================
-   조작 버튼
+   선택지 / 시작 버튼 (대화창 바로 아래)
 ======================================== */
 
-#controls {
-
+#actions {
+  min-height: var(--actions-height);
   display: flex;
-
-  gap: 10px;
-
-  margin-top: 10px;
+  gap: 8px;
 }
 
-
-#controls button {
-
+#choices {
   flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
 }
 
+#choices:empty {
+  display: none;
+}
 
-/* ========================================
-   시작 버튼
-======================================== */
+#choices button {
+  flex: 1 1 0;
+  max-width: 420px;
+}
 
 #startButton {
-
-  width: 100%;
-
-  margin-top: 15px;
-
+  flex: 1;
   background: #555;
 }
 
-
 #startButton:hover {
-
   background: #777;
 }
 
 
 /* ========================================
-   선택지 버튼
+   계기판
 ======================================== */
 
-#choices button {
+h1 {
+  margin: 0;
+  padding: 6px 0;
+  font-size: 20px;
+  letter-spacing: 4px;
+  text-align: center;
+}
 
-  min-width: 140px;
+#status {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: #222;
+}
+
+.gauge {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gauge-label {
+  color: #aaa;
+  font-size: 14px;
+}
+
+.gauge-value {
+  font-size: 32px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge-value small {
+  color: #aaa;
+  font-size: 15px;
+  font-weight: normal;
+}
+
+#controls,
+#saveControls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+#controls button {
+  min-height: 52px;
+}
+
+#controls .pedal {
+  min-height: 72px;
+  font-size: 17px;
+}
+
+/* 저장·불러오기는 맨 아래로 내려 페달과 잘못 누르지 않게 한다 */
+#saveControls {
+  margin-top: auto;
+}
+
+#saveControls button {
+  min-height: 40px;
 }
 
 
 /* ========================================
-   색상
+   좁은 화면 (태블릿 세로 / 휴대폰)
 ======================================== */
 
-.danger {
+@media (max-width: 860px) {
+  :root {
+    --dialogue-height: 134px;
+  }
 
-  color: #ff5555;
+  body {
+    align-items: flex-start;
+  }
+
+  #game {
+    flex-direction: column;
+  }
+
+  #stage,
+  #dashboard {
+    flex: none;
+    width: 100%;
+  }
+
+  h1 {
+    display: none;
+  }
+
+  #status {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 16px;
+  }
+
+  .gauge-value {
+    font-size: 22px;
+  }
+
+  #actions {
+    min-height: 0;
+  }
+
+  #choices {
+    flex-direction: column;
+  }
+
+  #choices button {
+    flex: none;
+    max-width: none;
+    min-height: 48px;
+  }
+
+  #startButton {
+    min-height: 48px;
+  }
+
+  #controls {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  #controls button,
+  #controls .pedal {
+    min-height: 56px;
+    padding: 6px;
+    font-size: 15px;
+  }
 }
-
-
-.success {
-
-  color: #66ff99;
-}
-
-:root {
-  /* 게임 화면(#screen)을 뺀 나머지 UI의 대략적인 높이.
-     아직 스크롤이 생기면 이 값을 올리고, 화면이 너무 작으면 내리세요. */
-  --ui-height: 330px;
-}
-
-body {
-  margin: 0;
-  background: #111;
-  color: #eee;
-  font-family: Arial, sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  height: 100dvh;          /* 모바일 주소창 대응 */
-  overflow: hidden;        /* 스크롤 제거 */
-}
-
-#game {
-  width: min(1100px, 96vw);
-  text-align: center;
-}
-
-h1 {
-  font-size: 22px;
-  letter-spacing: 6px;
-  margin: 0 0 6px;
-}
-
-#status {
-  padding: 6px 16px;
-  margin-bottom: 6px;
-}
-
-/* 남은 세로 공간에 맞춰 화면 폭이 결정됨 (16:9 유지) */
-#screen {
-  width: min(100%, calc((100dvh - var(--ui-height)) * 16 / 9));
-  margin: 0 auto;
-}
-
-/* 대화창은 높이를 고정하고, 긴 문장은 안에서만 스크롤 */
-#dialogue {
-  min-height: 0;
-  height: 80px;
-  overflow-y: auto;
-  padding: 10px 15px;
-  margin-top: 6px;
-}
-
-#choices {
-  min-height: 44px;
-  margin-top: 6px;
-  flex-wrap: wrap;         /* 선택지 3개가 길어도 줄바꿈 */
-  gap: 6px;
-}
-
-button {
-  padding: 8px 18px;
-  font-size: 15px;
-}
-
-#choices button { min-width: 120px; }
-
-#controls { margin-top: 6px; }
-
-#startButton { margin-top: 8px; }

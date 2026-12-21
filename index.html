@@ -7,301 +7,129 @@
 
   <title>Hitchhiker</title>
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
-
 
 <body>
 
+  <!-- 넓은 화면: 왼쪽 = 게임 화면·대화·선택지 / 오른쪽 = 계기판
+       좁은 화면: 위에서 아래로 한 줄 -->
   <div id="game">
 
-    <h1>HITCHHIKER</h1>
-
-
     <!-- ==============================
-         상태창
+         왼쪽: 이야기 영역
     ============================== -->
+    <main id="stage">
 
-    <div id="status">
+      <div id="screen">
 
-      <div id="distanceDisplay">
-        남은 거리:
-        <span id="distance">???</span>km
-      </div>
+        <!-- 배경 / 이동 효과 / 번개 -->
+        <div id="speedLines"></div>
+        <img id="backgroundImage" src="images/background.png" alt="자동차 내부">
+        <div id="lightningFlash"></div>
 
-      <span>
-        속도
-        <b id="speed">0</b> km/h
-      </span>
+        <!-- 이상현상 -->
+        <img id="liquid" src="images/liquid.png" alt="검은 액체">
+        <img id="moon" src="images/moon.png" alt="달">
+        <img id="hand" src="images/hand.png" alt="손">
+        <img id="web" src="images/web.png" alt="거미줄">
+        <img id="sakura" src="images/sakura.png" alt="벚꽃">
+        <img id="snow" src="images/snow.png" alt="눈">
 
-      
+        <!-- 암전 -->
+        <div id="blackout"></div>
 
-    </div>
+        <!-- 컷신: 마지막에 삼주가 떠나기 전, 자기 차키를 아이기스에게 주는 장면 (아직 사용하지 않음) -->
+        <img id="key" src="images/key.png" alt="열쇠">
 
-    <!--오디오-->
-     <audio id="bgm" src="audio/89951__loffy__car_inside_driving_fast_diesel_engine_tire_sound.wav" loop preload="auto"></audio>
+        <!-- 엔딩 -->
+        <img id="end_b" src="images/end_b.png" alt="엔딩b">
+        <img id="end_r" src="images/end_r.png" alt="엔딩r">
+        <img id="end_p" src="images/end_p.png" alt="엔딩p">
+        <img id="end_a" src="images/end_a.png" alt="엔딩a">
+        <img id="end_h" src="images/end_h.png" alt="엔딩h">
 
-     <audio id="bellSound" src="audio/bell.mp3" preload="auto"></audio>
-     <audio id="thunder" src="audio/thunder.mp3" preload="auto"></audio>
+        <!-- 운전자 -->
+        <img id="driverImage" src="images/driver.png" alt="운전자">
 
-     <audio id="boom" src="audio/107792__lord-razu__bombeplosion.wav" preload="auto"></audio>
+        <!-- 히치하이커 (Image2 = 변한 모습) -->
+        <img id="npc1Image" src="images/npc1.png" alt="히치하이커 1">
+        <img id="npc1Image2" src="images/npc1-2.png" alt="히치하이커 1 변화">
+        <img id="npc2Image" src="images/npc2.png" alt="히치하이커 2">
+        <img id="npc3Image" src="images/npc3.png" alt="히치하이커 3">
+        <img id="npc3Image2" src="images/npc3-1.png" alt="히치하이커 3 변화">
+        <img id="npc4Image" src="images/npc4.png" alt="히치하이커 4">
+        <img id="npc5Image" src="images/npc5.png" alt="히치하이커 5">
 
-     <audio id ="gun" src="audio/9971933B5D2A215A03.mp3" preload="auto"></audio>
-
-     <audio id = "start" src="audio/start.mp3" preload="auto"></audio>
-
-     <audio id="door" src="audio/door.mp3" preload ="auto"></audio>
-
-     <audio id="rad" src="audio/radio.mp3" preload="auto"></audio>
-    <!-- ==============================
-         게임 화면
-    ============================== -->
-
-    <div id="screen">
-
-      <div id="speedLines"></div>
-
-
-      <!-- 자동차 배경 -->
-
-      <img
-        id="backgroundImage"
-        src="images/background.png"
-        alt="자동차 내부"
-      >
-
-      <!-- 번개 번쩍 -->
-      <div id="lightningFlash"></div>
-
-      <!--이상현상-->
-      <img 
-        id="liquid"
-        src="images/liquid.png"
-        alt="검은 액체"
-      >
-      <img
-        id="moon"
-        src="images/moon.png"
-        alt="달"
-      >
-      <img
-        id="hand"
-        src="images/hand.png"
-        alt="손"
-      >
-      <img 
-        id="web"
-        src="images/web.png"
-        alt="거미줄"
-      >
-      <img
-        id="sakura"
-        src="images/sakura.png"
-        alt="벚꽃"  
-      >
-
-      <img
-        id="snow"
-        src="images/snow.png"
-        alt="눈"
-      >
-
-      <div id="blackout"></div>
-
-      <div id="blackoutOverlay"></div>
-
-
-      <!--컷신 (개인컷, 엔딩컷 다 포함)-->
-      //마지막 삼주가 떠나기 전 자기 차키 아이기스에게 주는 거
-      <img
-        id="key"
-        src="images/key.png"
-        alt="열쇠"
-      >
-
-      <img
-        id="end_b"
-        src="images/end_b.png"
-        alt="엔딩b"
-      >
-
-      <img
-        id="end_b"
-        src="images/end_b.png"
-        alt="엔딩b"
-      >
-
-      <img
-        id="end_r"
-        src="images/end_r.png"
-        alt="엔딩r"
-      >
-
-      <img
-        id="end_p"
-        src="images/end_p.png"
-        alt="엔딩p"
-      >
-
-      <img
-        id="end_a"
-        src="images/end_a.png"
-        alt="엔딩a"
-      >
-
-      <img
-        id="end_h"
-        src="images/end_h.png"
-        alt="엔딩h"
-      >
-
-
-
-      <!-- 운전자 -->
-
-      <img
-        id="driverImage"
-        src="images/driver.png"
-        alt="운전자"
-      >
-
-
-      <!-- 히치하이커 1 -->
-
-      <img
-        id="npc1Image"
-        src="images/npc1.png"
-        alt="히치하이커 1"
-      >
-      <!-- 히치하이커 1-2 -->
-
-      <img
-        id="npc1Image2"
-        src="images/npc1-2.png"
-        alt="히치하이커 1 변화"
-      >
-
-      <!-- 히치하이커 2 -->
-
-      <img
-        id="npc2Image"
-        src="images/npc2.png"
-        alt="히치하이커 2"
-      >
-
-
-      <!-- 히치하이커 3 -->
-
-      <img
-        id="npc3Image"
-        src="images/npc3.png"
-        alt="히치하이커 3"
-      >
-
-      <!-- 히치하이커 3 변화-->
-       <img 
-        id="npc3Image2"
-        src="images/npc3-1.png"
-        alt="히치하이커 3 변화">
-
-      <!-- 히치하이커 4 -->
-
-      <img
-        id="npc4Image"
-        src="images/npc4.png"
-        alt="히치하이커 4"
-      >
-      <!-- 히치하이커 5 -->
-
-      <img
-        id="npc5Image"
-        src="images/npc5.png"
-        alt="히치하이커 5"
-      >
-
-      <!-- 화면 위 메시지 -->
-
-      <div id="gameMessage">
-
-        <div id="eventTitle">
-          HITCHHIKER
-        </div>
-
-        <div id="message">
-          운전을 시작하세요.
+        <!-- 알림창 (저장 완료 등, 잠깐 떴다 사라짐) -->
+        <div id="gameMessage" class="toast-hidden">
+          <div id="eventTitle"></div>
+          <div id="message"></div>
         </div>
 
       </div>
 
-    </div>
-
-
-    <!-- ==============================
-         대화창
-    ============================== -->
-
-    <div id="dialogue">
-
-      <div id="speaker"></div>
-
-      <div id="dialogueText">
-        목적지까지 가야 한다.
+      <!-- 대화창 -->
+      <div id="dialogue">
+        <div id="speaker"></div>
+        <div id="dialogueText">목적지까지 가야 한다.</div>
       </div>
 
-    </div>
+      <!-- 선택지 / 시작 버튼 -->
+      <div id="actions">
+        <div id="choices"></div>
+        <button id="startButton">운전 시작</button>
+      </div>
 
-
-    <!-- ==============================
-         선택지
-    ============================== -->
-
-    <div id="choices"></div>
-
+    </main>
 
     <!-- ==============================
-         조작 버튼
+         오른쪽: 계기판
     ============================== -->
+    <aside id="dashboard">
 
-    <div id="controls">
+      <h1>HITCHHIKER</h1>
 
-      <button id="accelerator">
-        가속
-      </button>
+      <div id="status">
+        <div id="distanceDisplay" class="gauge">
+          <span class="gauge-label">남은 거리</span>
+          <span class="gauge-value"><span id="distance">???</span> <small>km</small></span>
+        </div>
+        <div class="gauge">
+          <span class="gauge-label">속도</span>
+          <span class="gauge-value"><span id="speed">0</span> <small>km/h</small></span>
+        </div>
+      </div>
 
-      <button id="brake">
-        브레이크
-      </button>
+      <div id="controls">
+        <button id="accelerator" class="pedal">가속</button>
+        <button id="brake" class="pedal">브레이크</button>
+        <button id="wiper">와이퍼</button>
+        <button id="radio">라디오</button>
+      </div>
 
-      <button id="wiper">
-        와이퍼
-      </button>
+      <div id="saveControls">
+        <button id="saveButton">저장</button>
+        <button id="loadButton">불러오기</button>
+      </div>
 
-      <button id="radio">
-        라디오
-      </button>
-
-      <button id="saveButton">
-        저장
-      </button>
-
-      <button id="loadButton">
-        불러오기
-      </button>
-    </div>
-
-
-    <!-- ==============================
-         시작 버튼
-    ============================== -->
-
-    <button id="startButton">
-      운전 시작
-    </button>
+    </aside>
 
   </div>
 
+  <!-- 소리 -->
+  <audio id="bgm" src="audio/89951__loffy__car_inside_driving_fast_diesel_engine_tire_sound.wav" loop preload="auto"></audio>
+  <audio id="bellSound" src="audio/bell.mp3" preload="auto"></audio>
+  <audio id="thunder" src="audio/thunder.mp3" preload="auto"></audio>
+  <audio id="boom" src="audio/107792__lord-razu__bombeplosion.wav" preload="auto"></audio>
+  <audio id="gun" src="audio/9971933B5D2A215A03.mp3" preload="auto"></audio>
+  <audio id="start" src="audio/start.mp3" preload="auto"></audio>
+  <audio id="door" src="audio/door.mp3" preload="auto"></audio>
+  <audio id="rad" src="audio/radio.mp3" preload="auto"></audio>
 
-  <script src="game.js?v=6"></script>
+  <!-- story.js(대사 데이터)가 game.js(시스템)보다 먼저 와야 한다 -->
+  <script src="story.js?v=7"></script>
+  <script src="game.js?v=7"></script>
 
 </body>
 
